@@ -1,135 +1,79 @@
-const WHATSAPP_NUMBER = "593969680862";
-
-const SERVICES_INFO = {
-  bordados: {
-    category: "Línea de bordados · Para la warmi kayambi",
-    title: "Bordados y Camisas",
-    description:
-      "Armado de camisas para la warmi kayambi con detalles personalizados (encajes, cristales, bordados y más), bordado personalizado a mano con colores que expresen tu personalidad y centros para todas las edades.",
-    time: "Aproximadamente 4 semanas bajo pedido (50% de anticipo para agendar)."
-  },
-  wallkas: {
-    category: "Línea de joyería · Para la warmi kayambi",
-    title: "Wallkas",
-    description:
-      "Diseño personalizado de wallkas elaboradas a mano con materiales de calidad. También ofrecemos rediseño para darles una segunda oportunidad.",
-    time: "Aproximadamente 3 días bajo pedido (50% de anticipo para agendar)."
-  },
-  aretes: {
-    category: "Línea de joyería · Para la warmi kayambi",
-    title: "Aretes",
-    description:
-      "Diseño personalizado de aretes elaborados a mano con materiales de calidad, inspirados en la cultura Kayambi.",
-    time: "Aproximadamente 3 días bajo pedido (50% de anticipo para agendar)."
-  },
-  pulseras: {
-    category: "Línea de joyería · Para la warmi kayambi",
-    title: "Manillas y Collares",
-    description:
-      "Diseño personalizado de manillas y collares elaborados a mano con materiales de calidad. ¿Tienes una wallka, manilla o collar al que quieras darle una segunda oportunidad? Te ayudamos a rediseñarlo.",
-    time: "Aproximadamente 3 días bajo pedido (50% de anticipo para agendar)."
-  }
+const $ = s => document.querySelector(s);
+function whatsapp(link, message) {
+  link.href = 'https://wa.me/593969680862?text=' + encodeURIComponent(message);
+  link.target = '_blank';
+  link.rel = 'noopener';
+}
+document.querySelectorAll('[data-wa]').forEach(a => whatsapp(a,'Hola, Makipi Sirashka Rosita. Me gustaría consultar sobre un pedido personalizado.'));
+function toggle(open) {
+  $('#links').classList.toggle('open',open);
+  $('#menu').setAttribute('aria-expanded',open);
+}
+$('#menu').onclick = () => toggle(!$('#links').classList.contains('open'));
+$('#links').onclick = () => toggle(false);
+const slides = [['Bordado','Camisas bordadas'],['Aretes1','Aretes y wallkas'],['Artesana','Bordado a mano']];
+let slide = 0;
+document.querySelectorAll('.bar button').forEach((b,i)=>b.onclick=()=>{
+  slide = (slide + (i ? 1 : 2)) % 3;
+  const [file,title] = slides[slide];
+  $('#hero').src='assets/img/'+file+'.jpg';
+  $('#hero').alt=title;
+  $('#hero').setAttribute('data-slide',slide);
+  $('#caption').textContent='0'+(slide+1)+' / 03　 '+title;
+});
+const groups = [
+  ['Bordados','Bordado',[2,0,3,4,1],'Camisa bordada'],
+  ['Wallkas','Collar',[2,1,3,0,4],'Wallka · Collar artesanal'],
+  ['Aretes','Aretes',[4,2,1,0,3],'Aretes artesanales'],
+  ['Pulseras','Pulsera',[0,2,1,3],'Pulsera artesanal']
+];
+const products=[];
+for(let n=0;n<5;n++){
+  groups.forEach(([cat,file,order,title])=>{
+    if(order[n]===undefined) return;
+    products.push({cat,title,code:file[0]+'-0'+(n+1),src:'assets/img/'+file+(order[n]||'')+'.jpg',
+      time:cat==='Bordados'?'4 semanas':'3 días'});
+  });
+}
+let list=products, position=0;
+const dialog=$('dialog');
+function show(index){
+  position=(index+list.length)%list.length;
+  const p=list[position];
+  $('#photo').src=p.src;
+  $('#photo').alt=p.title+' '+p.code;
+  $('#ref').textContent='Ref. '+p.code+' · '+(position+1)+' de '+list.length;
+  $('#name').textContent=p.title;
+  $('#time').textContent='Elaboración aproximada de '+p.time+' · Anticipo del 50 %';
+  whatsapp($('#ask'),'Hola, me interesa el diseño '+p.code+' ('+p.title+'), foto '+p.src.split('/').pop()+'. ¿Qué precio tiene y qué colores puedo elegir?');
+  if(!dialog.open) dialog.showModal();
+}
+$('#close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
+dialog.onkeydown=e=>{
+  if(e.key==='ArrowLeft') show(position-1);
+  if(e.key==='ArrowRight') show(position+1);
 };
-
-function initApp() {
-  document.documentElement.classList.add("js-ready");
-
-  const directWa = document.getElementById("whatsappDirectLink");
-  if (directWa) {
-    directWa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      "Hola Makipi Sirashka Rosita, me gustaría consultar información sobre sus bordados y joyería."
-    )}`;
-  }
-
-  const navToggle = document.getElementById("navToggle");
-  const mainNav = document.getElementById("mainNav");
-  if (navToggle && mainNav) {
-    navToggle.addEventListener("click", () => {
-      const expanded = navToggle.getAttribute("aria-expanded") === "true";
-      navToggle.setAttribute("aria-expanded", String(!expanded));
-      mainNav.classList.toggle("is-open");
-    });
-    mainNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        mainNav.classList.remove("is-open");
-        navToggle.setAttribute("aria-expanded", "false");
-      });
-    });
-  }
-
-  const progressBar = document.getElementById("scrollProgress");
-  const updateProgress = () => {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
-    if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-  };
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  updateProgress();
-
-  document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
-
-  const filterBar = document.querySelector(".filter-bar");
-  const cards = Array.from(document.querySelectorAll(".service-card"));
-  if (filterBar) {
-    filterBar.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      const filter = btn.dataset.filter;
-      filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      cards.forEach((card) => {
-        const match = filter === "all" || card.dataset.category === filter;
-        card.style.display = match ? "" : "none";
-      });
-    });
-  }
-
-  const modal = document.getElementById("serviceModal");
-  const backdrop = document.getElementById("modalBackdrop");
-  const closeBtn = document.getElementById("modalClose");
-  const modalCategory = document.getElementById("modalCategory");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalDescription = document.getElementById("modalDescription");
-  const modalTime = document.getElementById("modalTime");
-  const modalWa = document.getElementById("modalWhatsappBtn");
-
-  const closeModal = () => {
-    if (!modal) return;
-    modal.hidden = true;
-    modal.classList.remove("is-open");
-    document.body.style.overflow = "";
-  };
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".open-modal-btn");
-    if (!btn) return;
-    const card = btn.closest(".service-card");
-    const info = SERVICES_INFO[card?.dataset.serviceId];
-    if (!info || !modal) return;
-
-    if (modalCategory) modalCategory.textContent = info.category;
-    if (modalTitle) modalTitle.textContent = info.title;
-    if (modalDescription) modalDescription.textContent = info.description;
-    if (modalTime) modalTime.textContent = info.time;
-    if (modalWa) {
-      modalWa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        `Hola Makipi Sirashka Rosita, quisiera consultar información sobre ${info.title}.`
-      )}`;
-    }
-
-    modal.hidden = false;
-    modal.classList.add("is-open");
-    document.body.style.overflow = "hidden";
+document.querySelectorAll('.viewer button').forEach((b,i)=>b.onclick=()=>show(position+(i?1:-1)));
+function render(limit){
+  $('#grid').replaceChildren();
+  list.slice(0,limit).forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<img loading="lazy" alt="" src="'+p.src+'"><small>REF. '+p.code+'　↗</small>'+p.title;
+    b.onclick=()=>show(i);
+    $('#grid').append(b);
   });
-
-  closeBtn?.addEventListener("click", closeModal);
-  backdrop?.addEventListener("click", closeModal);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal && !modal.hidden) closeModal();
-  });
+  $('#more').hidden=list.length<=limit;
 }
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initApp);
-} else {
-  initApp();
-}
+['Todos',...groups.map(g=>g[0])].forEach((cat,i)=>{
+  const b=document.createElement('button');
+  b.textContent=cat;
+  b.onclick=()=>{
+    document.querySelectorAll('#filters button').forEach(el=>el.setAttribute('aria-pressed',el===b));
+    list=i?products.filter(p=>p.cat===cat):products;
+    render(8);
+  };
+  $('#filters').append(b);
+  if(!i) b.click();
+});
+$('#more').onclick=()=>render(list.length);
