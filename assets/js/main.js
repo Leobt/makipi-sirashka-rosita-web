@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "593999999999";
+const WHATSAPP_NUMBER = "593969680862";
 
 const SERVICES_INFO = {
   bordados: {
